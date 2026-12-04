@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="pilotage.css">
   <link rel="stylesheet" href="chateau.css">
+  <!-- Base API publique (tunnel) — DOIT être défini AVANT chateau.js -->
+  <script>window.CHATEAU_API_BASE = window.CHATEAU_API_BASE || "https://partially-society-venice-reflection.trycloudflare.com";</script>
 </head>
 <body>
   <header class="bandeau parchemin">
@@ -227,7 +229,7 @@
   <script src="chateau.js"></script>
   <script>
     /* ===== Château Ambulant — Poste de pilotage unifié ===== */
-    const SERVEUR = (window.CHATEAU_API_BASE || 'https://partially-society-venice-reflection.trycloudflare.com');
+    const SERVEUR = window.CHATEAU_API_BASE || 'https://partially-society-venice-reflection.trycloudflare.com';
     const COOKIE = 'chateau_token';
     let tokenCourant = null;
 

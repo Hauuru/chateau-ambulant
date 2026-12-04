@@ -2,6 +2,9 @@
 
 "use strict";
 
+// Base API (tunnel public ou vide=même origine). Relie Vue du Château à la même source que Surveillance.
+const API_BASE = (typeof window !== "undefined" && window.CHATEAU_API_BASE) ? String(window.CHATEAU_API_BASE).replace(/\/+$/, "") : "";
+
 const element = (id) => document.getElementById(id);
 const LARGEUR_SCENE = 800;
 const HAUTEUR_SCENE = 500;
@@ -431,7 +434,7 @@ function demarrerRepli() {
   if (etat.repli) return;
   const lire = async () => {
     try {
-      const reponse = await fetch("/api/snapshot", { cache: "no-store" });
+      const reponse = await fetch(API_BASE + "/api/snapshot", { cache: "no-store" });
       if (reponse.ok) rendu(await reponse.json());
     } catch (_) {
       connexion(false, "repli indisponible");
@@ -449,7 +452,7 @@ function arreterRepli() {
 
 renduZones();
 
-const flux = new EventSource("/events");
+const flux = new EventSource(API_BASE + "/events");
 flux.addEventListener("message", (evenement) => {
   try {
     rendu(JSON.parse(evenement.data));
