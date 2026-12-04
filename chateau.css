@@ -1,0 +1,405 @@
+/* Vue du Château — coupe transversale et journal des tâches. */
+
+.defilement-scene {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 6px;
+}
+
+.scene {
+    position: relative;
+    margin-inline: auto;
+    width: 800px;
+    height: 500px;
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    overflow: hidden;
+    background: #e8dcc6 url("assets/fond_coupe.svg") center center / 100% 100% no-repeat;
+}
+
+body.mode-nuit .scene {
+    filter: brightness(0.82);
+}
+
+.rendu-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+.rendu-canvas .corps {
+    display: none !important;
+}
+
+#zones,
+#personnages {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.zone {
+    position: absolute;
+    padding: 2px 6px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    border-radius: 3px;
+    background: rgba(232, 220, 198, 0.78);
+    color: #4a3f2c;
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 1px 2px rgba(30, 20, 10, 0.22);
+    /* Au-dessus du canvas mais sous les personnages : visible sans les masquer. */
+    z-index: 3;
+}
+
+.zone--exterieure {
+    border-color: rgba(212, 175, 55, 0.6);
+    background: rgba(69, 85, 63, 0.78);
+    color: #e8dcc6;
+}
+
+.zone--ciel {
+    border-color: rgba(212, 175, 55, 0.6);
+    background: rgba(126, 115, 102, 0.78);
+    color: #f2e9d8;
+}
+
+body.mode-nuit .zone {
+    background: rgba(43, 38, 30, 0.82);
+    color: #e8dcc6;
+}
+
+body.mode-nuit .zone--exterieure {
+    background: rgba(43, 58, 40, 0.82);
+}
+
+body.mode-nuit .zone--ciel {
+    background: rgba(74, 67, 60, 0.82);
+}
+
+.personnage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    offset-rotate: 0deg;
+    offset-anchor: 0 0;
+    offset-distance: 100%;
+    will-change: offset-distance;
+}
+
+.personnage.en-deplacement {
+    animation: deplacement 1.7s ease-in-out;
+}
+
+@keyframes deplacement {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+}
+
+.personnage.sans-offset {
+    transition: left 1.2s ease, top 1.2s ease;
+}
+
+.porteur {
+    position: relative;
+    width: max-content;
+    text-align: center;
+    transform: translate(-50%, -100%);
+    transform-origin: 50% 100%;
+}
+
+.corps {
+    display: block;
+    width: 48px;
+    height: 64px;
+    filter: drop-shadow(0 3px 4px rgba(30, 20, 10, 0.32));
+}
+
+.personnage[data-agent="Haku"] .corps {
+    width: 192px;
+    height: 64px;
+}
+
+.bulle {
+    --bulle-fond: #f0e6d2;
+    --bulle-bord: #d4af37;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    display: none;
+    width: max-content;
+    max-width: 236px;
+    padding: 6px 9px;
+    transform: translate(-50%, -6px);
+    border: 1px solid var(--bulle-bord);
+    border-radius: 4px;
+    background: var(--bulle-fond);
+    color: #1b1a18;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: left;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    box-shadow: 2px 2px 0 rgba(39, 32, 24, 0.35);
+}
+
+.bulle.visible {
+    display: block;
+}
+
+.bulle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 0 0 3px 0;
+    background: var(--etat-tache);
+}
+
+.bulle.visible::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-right: 1px solid var(--bulle-bord);
+    border-bottom: 1px solid var(--bulle-bord);
+    background: var(--bulle-fond);
+    transform: translateY(-4px) rotate(45deg);
+}
+
+body.mode-nuit .bulle {
+    --bulle-fond: #2f363e;
+    --bulle-bord: #a78f6c;
+    color: #d6dcea;
+    box-shadow: 2px 2px 0 #14161a;
+}
+
+.etiquette {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    padding: 1px 6px 1px 4px;
+    border: 1px solid rgba(212, 175, 55, 0.7);
+    border-radius: 3px;
+    background: rgba(20, 17, 14, 0.86);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    line-height: 1.2;
+}
+
+.etiquette::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--etat-couleur, var(--etat-repos));
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.etiquette .nom {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #f2e9d8;
+}
+
+.etat-actif { --etat-couleur: var(--etat-actif); }
+.etat-en-action { --etat-couleur: var(--etat-action); }
+.etat-en-tache { --etat-couleur: var(--etat-tache); }
+.etat-erreur { --etat-couleur: var(--etat-erreur); }
+.etat-au-repos { --etat-couleur: var(--etat-repos); }
+.etat-hors-service { --etat-couleur: var(--etat-hors-service); }
+
+.etat-actif .corps {
+    animation: respiration 3.2s ease-in-out infinite;
+}
+
+.etat-en-tache .corps {
+    animation: marche 0.85s ease-in-out infinite alternate;
+}
+
+.etat-en-action .corps {
+    animation: marche 0.6s ease-in-out infinite alternate;
+}
+
+.etat-erreur .corps {
+    animation: secousse 0.45s ease-in-out 3;
+}
+
+.etat-au-repos .corps {
+    opacity: 0.9;
+}
+
+.etat-hors-service .corps {
+    opacity: 0.6;
+    filter: drop-shadow(0 3px 4px rgba(30, 20, 10, 0.32)) grayscale(0.65);
+}
+
+@keyframes respiration {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes marche {
+    from { transform: translate(-3px, 0) rotate(-2deg); }
+    to { transform: translate(3px, -2px) rotate(2deg); }
+}
+
+@keyframes secousse {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+.description-zones {
+    margin-top: 8px;
+    color: var(--couleur-encre-douce);
+    font-size: 0.75rem;
+}
+
+.legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 4px;
+    background: var(--couleur-carte);
+    color: var(--couleur-texte);
+    font-size: 0.78rem;
+}
+
+.legende span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 2px 9px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+}
+
+body.mode-nuit .legende span {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.pastille {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    border-radius: 50%;
+}
+
+.pastille--actif { background: var(--etat-actif); }
+.pastille--action { background: var(--etat-action); }
+.pastille--tache { background: var(--etat-tache); }
+.pastille--erreur { background: var(--etat-erreur); }
+.pastille--repos { background: var(--etat-repos); }
+.pastille--hors { background: var(--etat-hors-service); }
+
+.journal-taches {
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: 4px;
+    background: var(--couleur-carte);
+}
+
+.tache {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--couleur-bordure);
+    border-left: 3px solid var(--etat-tache);
+    font-size: 0.8rem;
+}
+
+.tache--actif { border-left-color: var(--etat-actif); }
+.tache--action { border-left-color: var(--etat-action); }
+.tache--tache { border-left-color: var(--etat-tache); }
+.tache--erreur { border-left-color: var(--etat-erreur); }
+.tache--repos { border-left-color: var(--etat-repos); }
+.tache--hors { border-left-color: var(--etat-hors-service); }
+
+.tache:last-child {
+    border-bottom: 0;
+}
+
+.tache .ligne {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tache .etape {
+    display: inline-block;
+    min-width: 22px;
+    color: var(--gold);
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.tache .horodatage,
+.tache .acteur,
+.tache .duree {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    color: var(--couleur-encre-douce);
+    font-size: 0.75rem;
+}
+
+.tache .extrait {
+    margin-top: 3px;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    color: var(--couleur-texte);
+    overflow-wrap: anywhere;
+}
+
+.vide {
+    padding: 22px;
+    text-align: center;
+    color: var(--couleur-encre-douce);
+    font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .personnage,
+    .corps {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .personnage {
+        offset-distance: 100% !important;
+    }
+}
+
+@media (max-width: 900px) {
+    body {
+        padding: 16px;
+    }
+
+    .bandeau {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

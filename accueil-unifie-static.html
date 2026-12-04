@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Château Ambulant — Poste de Pilotage Unique</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pilotage.css">
+  <link rel="stylesheet" href="chateau.css">
+</head>
+<body>
+  <header class="bandeau parchemin">
+    <div>
+      <h1>Château Ambulant</h1>
+      <p class="sous-titre">Poste de pilotage unique — pilotage, surveillance, scène</p>
+    </div>
+    <nav class="onglets">
+      <a href="#section-pilotage" aria-current="page">Pilotage</a>
+      <a href="#section-surveillance">Surveillance</a>
+      <a href="#section-chateau">Vue du Château</a>
+    </nav>
+    <button id="bouton-mode" class="bouton-mode" type="button">Mode nuit</button>
+    <div id="zone-token" style="background:#fff8dc;padding:10px 12px;margin:8px 0;border:1px solid #d2b48c;border-radius:4px;">
+      <span style="display:inline-block;margin-right:10px;">Jeton :</span>
+      <input type="text" id="token-input" style="padding:4px 6px;margin-left:4px;width:250px;"
+             placeholder="Depuis ~/chateau/controle.token">
+      <button id="bouton-token" style="padding:4px 8px;margin-left:6px;">Démarrer</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="section-pilotage" class="section" style="display:block;">
+      <div id="messages" class="banniere cache"></div>
+      <div id="erreur-etat" class="banniere cache"></div>
+
+      <section class="section">
+        <div class="section-entete">
+          <div>
+            <h2>Indicateurs</h2>
+            <p>État actuel du Château et de l'Atelier.</p>
+          </div>
+        </div>
+        <section class="grille-cartes" id="cartes" aria-label="Indicateurs"></section>
+      </section>
+
+      <section class="section">
+        <div class="section-entete">
+          <div>
+            <h2>Niveaux d'arrêt</h2>
+            <p>Du plus doux au plus complet. Les actions sont tracées dans <span class="mono">~/chateau/controle.jsonl</span>.</p>
+          </div>
+        </div>
+        <div class="niveaux" style="display:grid;gap:0.8rem;">
+          <div class="niveau n1"><div><h3>1 · Pause de la boucle</h3><p>Le Métronome reste vivant mais ne lance plus de nouvelle mission.</p></div><button class="bouton attention" type="button" data-action="arret.pause-boucle" data-danger="0">Mettre en pause</button></div>
+          <div class="niveau n2"><div><h3>2 · Pause immédiate</h3><p>Interrompt la mission en cours (SIGTERM) et empêche tout nouveau lancement.</p></div><button class="bouton danger" type="button" data-action="arret.pause-immediate" data-danger="2">Interrompre</button></div>
+          <div class="niveau n2"><div><h3>3 · Arrêter les agents</h3><p>Pause, arrêt du Métronome, des quatre agents et de Sen. LiteLLM et le tableau de bord restent.</p></div><button class="bouton danger" type="button" data-action="arret.agents" data-danger="2">Arrêter les agents</button></div>
+          <div class="niveau n3"><div><h3>4 · Arrêter le Château</h3><p>Arrêt du tableau de bord aussi. Reprise avec <code>chateau start</code>.</p></div><button class="bouton danger" type="button" data-action="arret.chateau" data-danger="3">Arrêter le Château</button></div>
+          <div class="niveau n3"><div><h3>5 · Tout arrêter</h3><p>Arrêt complet de tout : agents, Métronome, dashboard, LiteLLM.</p></div><button class="bouton danger" type="button" data-action="arret.tout" data-danger="3">Tout arrêter</button></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-entete">
+          <div>
+            <h2>Missions Phase 0</h2>
+            <p>Phase 0 : audits, backlog, chronique et synthèse. Validation humaine avant production.</p>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Statut</th><th>Mission</th><th>Agent</th><th>Priorité</th><th>Fin / début</th><th>Décision</th></tr>
+            </thead>
+            <tbody id="corps-missions"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-entete">
+          <div>
+            <h2>Jobs de contrôle</h2>
+            <p>Chaque action est exécutée en tâche de fond et auditée.</p>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Statut</th><th>Action</th><th>Demandé</th><th>Résultat / erreur</th></tr>
+            </thead>
+            <tbody id="corps-jobs"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="section-surveillance" class="section" style="display:none;">
+      <section class="panneau parchemin" id="resume">
+        <h2>État général</h2>
+        <div class="grille-resume">
+          <div class="indicateur"><span class="valeur" id="stat-services">-</span><span class="libelle">services actifs</span></div>
+          <div class="indicateur"><span class="valeur" id="stat-evenements">-</span><span class="libelle">événements sur 24 h</span></div>
+          <div class="indicateur"><span class="valeur" id="stat-erreurs">-</span><span class="libelle">erreurs sur 24 h</span></div>
+          <div class="indicateur"><span class="valeur" id="stat-discord">-</span><span class="libelle">gateway Discord</span></div>
+          <div class="indicateur"><span class="valeur" id="stat-maj">-</span><span class="libelle">dernière mise à jour</span></div>
+          <div class="indicateur"><span class="valeur" id="stat-quota">-</span><span class="libelle">quota</span></div>
+          <div class="indicateur"><span class="valeur" id="stat-mission">-</span><span class="libelle">mission</span></div>
+        </div>
+        <p class="avertissement" id="avertissement" hidden></p>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Services</h2>
+        <div class="grille-services" id="grille-services"></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>État</th><th>Service</th><th>Groupe</th><th>Ports</th><th>PID</th><th>Latence</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="corps-services"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Historique</h2>
+        <div class="grille-graphiques">
+          <div class="graphique">
+            <h3>Disponibilité des services sur 24 heures</h3>
+            <canvas id="graphique-disponibilite"></canvas>
+          </div>
+          <div class="graphique">
+            <h3>Volume d'événements sur 24 heures</h3>
+            <canvas id="graphique-evenements"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Événements récents</h2>
+        <div class="filtres">
+          <label for="filtre-source">Source</label>
+          <select id="filtre-source">
+            <option value="">toutes</option>
+            <option value="session">sessions</option>
+            <option value="handoff">handoffs</option>
+            <option value="log">logs</option>
+            <option value="discord">Discord</option>
+          </select>
+          <label for="filtre-texte">Recherche</label>
+          <input id="filtre-texte" type="search" placeholder="texte, agent, port">
+          <span class="compteur" id="compteur-evenements"></span>
+        </div>
+        <div class="liste-evenements" id="evenements"></div>
+      </section>
+    </section>
+
+    <section id="section-chateau" class="section" style="display:none;">
+      <section class="panneau parchemin">
+        <h2>État de la scène</h2>
+        <div class="grille-resume">
+          <div class="indicateur"><span class="valeur" id="valeur-services">-</span><span class="libelle">services actifs</span></div>
+          <div class="indicateur"><span class="valeur" id="valeur-personnages">-</span><span class="libelle">personnages en tâche</span></div>
+          <div class="indicateur"><span class="valeur" id="valeur-taches">-</span><span class="libelle">tâches visibles</span></div>
+          <div class="indicateur"><span class="valeur" id="valeur-echanges">-</span><span class="libelle">échanges récents</span></div>
+          <div class="indicateur"><span class="valeur" id="valeur-erreurs">-</span><span class="libelle">erreurs sur 24 h</span></div>
+          <div class="indicateur"><span class="valeur" id="valeur-maj">-</span><span class="libelle">dernière mise à jour</span></div>
+        </div>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Scène</h2>
+        <div class="defilement-scene" id="defilement-scene">
+          <div class="scene" id="scene">
+            <canvas class="rendu-scene" id="rendu-scene" aria-hidden="true"></canvas>
+            <div id="zones"></div>
+            <div id="personnages"></div>
+          </div>
+        </div>
+        <p class="description-zones">
+          Niveau 0 : accueil. Niveau 1 : pilotage. Niveau 2 : ateliers séparés.
+          La forêt et le ciel sont des zones d'action accessibles depuis le niveau 2.
+          Les quatre pattes d'acier sont intégrées au décor.
+        </p>
+        <div class="legende">
+          <span><i class="pastille pastille--actif"></i>actif</span>
+          <span><i class="pastille pastille--action"></i>en action</span>
+          <span><i class="pastille pastille--tache"></i>en tâche</span>
+          <span><i class="pastille pastille--erreur"></i>erreur</span>
+          <span><i class="pastille pastille--repos"></i>au repos</span>
+          <span><i class="pastille pastille--hors"></i>hors service</span>
+        </div>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Journal des tâches</h2>
+        <div class="journal-taches" id="journal-taches"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <span>Serveur local 127.0.0.1:8790</span>
+    <span>Historique SQLite : 7 jours</span>
+    <span id="etat-connexion">connexion en cours</span>
+  </footer>
+
+  <dialog id="confirmation">
+    <h2 id="confirmation-titre">Confirmer</h2>
+    <p id="confirmation-message"></p>
+    <div class="barre-actions">
+      <button class="bouton" type="button" id="confirmation-annuler">Annuler</button>
+      <button class="bouton principal" type="button" id="confirmation-valider">Confirmer</button>
+    </div>
+  </dialog>
+
+  <dialog id="journal-dialogue" style="max-width:900px;width:90vw">
+    <div class="section-entete">
+      <h2 id="journal-titre">Journal</h2>
+      <button class="bouton petit" type="button" id="journal-fermer">Fermer</button>
+    </div>
+    <pre class="journal" id="journal-service" style="max-height:60vh"></pre>
+  </dialog>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="chateau_rendu.js"></script>
+  <script src="chateau.js"></script>
+  <script>
+    /* ===== Château Ambulant — Poste de pilotage unifié ===== */
+    const SERVEUR = (window.CHATEAU_API_BASE || 'http://127.0.0.1:8790');
+    const COOKIE = 'chateau_token';
+    let tokenCourant = null;
+
+    function litCookie(nom) {
+      try {
+        const m = document.cookie.match(new RegExp('(^|;\\s*)' + nom + '=([^;]*)'));
+        return m ? m[2] : null;
+      } catch (e) { return null; }
+    }
+    function setCookie(nom, val, jours) {
+      try {
+        const date = new Date();
+        date.setTime(date.getTime() + (jours || 1) * 24 * 60 * 60 * 1000);
+        const exp = 'expires=' + date.toUTCString();
+        document.cookie = nom + '=' + val + ';path=/;SameSite=Strict;' + exp;
+        return true;
+      } catch (e) { return false; }
+    }
+    function notif(msg, type) {
+      type = type || 'info';
+      const D = { info: '#cfe2f3', erreur: '#f2dede', ok: '#dff0d8', attention: '#fff3cd' }[type] || '#fff';
+      const div = document.createElement('div');
+      div.style.cssText = 'position:fixed;top:20px;right:20px;padding:8px 12px;background:' + D + ';color:#000;border:1px solid #aaa;border-radius:4px;z-index:9999;font-size:13px;';
+      div.textContent = msg;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 5000);
+    }
+    async function api(path, opts) {
+      opts = opts || {};
+      const r = await fetch(SERVEUR + path, {
+        cache: 'no-store',
+        ...opts,
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      });
+      let d = null;
+      try { d = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error((d && (d.detail || d.erreur)) || ('HTTP ' + r.status));
+      return d;
+    }
+    async function rafraichirEtat() {
+      try {
+        const d = await api('/api/etat');
+        if (d && d.services) {
+          const services = d.services.services || [];
+          const up = services.filter(s => s.etat === 'UP').length;
+          const elServices = document.getElementById('stat-services');
+          if (elServices) elServices.textContent = (up + '/' + services.length);
+          const elGrille = document.getElementById('grille-services');
+          if (elGrille) {
+            elGrille.innerHTML = '';
+            const groupes = (d.services.groupes) || {};
+            for (const nom of Object.keys(groupes)) {
+              const info = groupes[nom] || {};
+              const bloc = document.createElement('div');
+              bloc.className = 'barre-actions';
+              bloc.innerHTML = '<span class="mono">' + nom + ' ' + (info.up ?? 0) + '/' + (info.total ?? 0) + '</span>';
+              const zone = document.createElement('div');
+              zone.className = 'groupe-actions';
+              zone.innerHTML = bloc.innerHTML;
+              elGrille.appendChild(zone);
+            }
+          }
+          const atelier = d.atelier || {};
+          const met = atelier.metronome || {};
+          const quota = atelier.quota || {};
+          const courante = atelier.mission_courante;
+          const prochaine = atelier.prochaine;
+          const elQuota = document.getElementById('stat-quota');
+          if (elQuota) elQuota.textContent = 'quota ' + (quota.heure ?? 0) + '/' + (quota.max_heure ?? 0) + ' h · ' + (quota.jour ?? 0) + '/' + (quota.max_jour ?? 0) + ' j';
+          const elMission = document.getElementById('stat-mission');
+          if (elMission) elMission.textContent = courante ? courante.id : (prochaine ? prochaine.id : 'aucune');
+          const tbody = document.getElementById('corps-missions');
+          if (tbody) {
+            tbody.innerHTML = '';
+            (atelier.missions || []).forEach(m => {
+              const tr = document.createElement('tr');
+              const statutColor = m.statut === 'a_valider' ? 'green' : (m.statut === 'erreur' ? 'red' : 'orange');
+              tr.innerHTML = '<td><span style="color:' + statutColor + '">' + (m.statut || '') + '</span></td>'
+                + '<td>' + (m.id || '') + '</td><td>' + (m.agent || '') + '</td><td>' + (m.priorite ?? '-') + '</td>'
+                + '<td>' + (m.debut ? String(m.debut).substring(0, 10) : '-') + '</td><td>' + (m.fin ? String(m.fin).substring(0, 10) : '-') + '</td>';
+              tbody.appendChild(tr);
+            });
+          }
+          const tbodyJ = document.getElementById('corps-jobs');
+          if (tbodyJ) {
+            tbodyJ.innerHTML = '';
+            (d.jobs || []).slice(0, 30).forEach(j => {
+              const tr = document.createElement('tr');
+              const statut = String(j.statut || '').toLowerCase();
+              const couleur = statut === 'ok' ? 'green' : (statut === 'en_cours' ? 'orange' : 'red');
+              tr.innerHTML = '<td><span style="color:' + couleur + '">' + (j.statut || '') + '</span></td>'
+                + '<td>' + (j.action || '') + '</td><td>' + (j.params && j.params.id ? j.params.id : '') + '</td><td>' + (j.resultat ? JSON.stringify(j.resultat).substring(0, 60) : (j.erreur || '')) + '</td>';
+              tbodyJ.appendChild(tr);
+            });
+          }
+        }
+        // Surveillance : stats, graphiques Chart.js, événements
+        try {
+          const snap = await api('/api/snapshot');
+          if (snap) {
+            const stats = snap.stats || {};
+            const el = (id) => document.getElementById(id);
+            if (el('stat-evenements')) el('stat-evenements').textContent = stats.events_24h ?? '-';
+            if (el('stat-erreurs')) el('stat-erreurs').textContent = stats.errors_24h ?? '-';
+            if (el('stat-discord')) el('stat-discord').textContent = (snap.discord && snap.discord.connected) ? 'oui' : 'non';
+            if (el('stat-maj')) el('stat-maj').textContent = String(snap.ts || '').substring(11, 16);
+            if (el('graphique-disponibilite')) {
+              const c1 = Chart.getOrCreateInstance(el('graphique-disponibilite'));
+              c1.data.datasets[0].data = (snap.uptime && snap.uptime.datasets && snap.uptime.datasets[0] && snap.uptime.datasets[0].data) || [];
+              c1.update();
+            }
+            if (el('graphique-evenements')) {
+              const c2 = Chart.getOrCreateInstance(el('graphique-evenements'));
+              c2.data.datasets[0].data = snap.events_chart ? (snap.events_chart.counts || []) : [];
+              c2.update();
+            }
+            const liste = document.getElementById('evenements');
+            const source = (document.getElementById('filtre-source') || {}).value || '';
+            const recherche = ((document.getElementById('filtre-texte') || {}).value || '').trim().toLowerCase();
+            const evenements = (snap.events || []).slice().reverse();
+            const visibles = evenements.filter(ev => {
+              if (source && ev.source !== source) return false;
+              const contenu = ((ev.agent || '') + ' ' + (ev.kind || '') + ' ' + (ev.message || '')).toLowerCase();
+              if (recherche && !contenu.includes(recherche)) return false;
+              return true;
+            });
+            const compteur = document.getElementById('compteur-evenements');
+            if (compteur) compteur.textContent = visibles.length + ' / ' + evenements.length;
+            const zone = document.getElementById('evenements');
+            if (zone) {
+              zone.innerHTML = '';
+              if (!visibles.length) { zone.innerHTML = '<p class="vide">Aucun événement.</p>'; }
+              visibles.slice(0, 30).forEach(ev => {
+                const div = document.createElement('div');
+                div.className = 'evenement';
+                div.innerHTML = '<span class="mono">' + (ev.source || '') + '</span> <span>' + (ev.agent || '') + ' · ' + (ev.kind || '') + ' · ' + String(ev.message || '').substring(0, 160);
+                zone.appendChild(div);
+              });
+            }
+          }
+        } catch (e) { /* surveillance non critique */ }
+        notif('Etat actualisé', 'ok');
+      } catch (e) { notif('Erreur rafraîchissement: ' + e.message, 'erreur'); }
+    }
+    async function executer(action, params) {
+      if (!tokenCourant) { notif('Token requis', 'erreur'); return; }
+      try {
+        const r = await fetch(SERVEUR + '/api/controle', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Chateau-Token': tokenCourant,
+            'X-Chateau-Csrf': '1',
+            'Origin': 'http://127.0.0.1:8790',
+          },
+          body: JSON.stringify({ action: action, params: params || {} }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.status === 202 && d && d.ok && d.job) {
+          notif('Action ' + action + ' → job ' + d.job.id + ' en cours', 'info');
+          for (let i = 0; i < 40; i++) {
+            await new Promise(res => setTimeout(res, 2000));
+            const j = await api('/api/jobs/' + d.job.id).catch(() => null);
+            if (j && j.job && (j.job.statut === 'ok' || j.job.statut === 'refuse')) {
+              notif('Action ' + action + ' terminée : ' + j.job.statut, j.job.statut === 'ok' ? 'ok' : 'erreur');
+              break;
+            }
+          }
+          rafraichirEtat();
+        } else if (r.ok && d && d.ok) {
+          notif('Action ' + action + ' exécutée', 'ok');
+          rafraichirEtat();
+        } else {
+          notif('Échec: ' + (d.detail || d.erreur || ('HTTP ' + r.status)), 'erreur');
+        }
+      } catch (e) { notif('Erreur réseau: ' + e.message, 'erreur'); }
+    }
+    document.querySelectorAll('#section-pilotage [data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const danger = parseInt(btn.dataset.danger || '0', 10);
+        if (danger > 0) {
+          const conf = confirm('Action dangereuse ' + action + '. Continuer ?');
+          if (!conf) return;
+        }
+        executer(action, {});
+      });
+    });
+    const input = document.getElementById('token-input');
+    const btnT = document.getElementById('bouton-token');
+    const zoneT = document.getElementById('zone-token');
+    btnT.addEventListener('click', async () => {
+      const v = (input.value || '').trim();
+      if (!v) { notif('Saisir un jeton s.v.p.', 'erreur'); input.focus(); return; }
+      tokenCourant = v;
+      setCookie(COOKIE, v, 1);
+      zoneT.style.display = 'none';
+      notif('Token enregistré, actualisation…', 'ok');
+      await rafraichirEtat();
+    });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') btnT.click(); });
+
+    const sections = {
+      'section-pilotage': document.getElementById('section-pilotage'),
+      'section-surveillance': document.getElementById('section-surveillance'),
+      'section-chateau': document.getElementById('section-chateau'),
+    };
+    const liens = document.querySelectorAll('header.onglets a');
+    liens.forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const cle = a.getAttribute('href') || '#section-pilotage';
+        const cible = cle.substring(1);
+        Object.values(sections).forEach(s => s.style.display = 'none');
+        sections[cible].style.display = 'block';
+        document.querySelectorAll('header.onglets a').forEach(x => x.setAttribute('aria-current', ''));
+        a.setAttribute('aria-current', 'page');
+      });
+    });
+    // afficher pilotage par défaut
+    sections['section-pilotage'].style.display = 'block';
+
+    (async () => {
+      const c = litCookie(COOKIE);
+      if (c) { tokenCourant = c; document.getElementById('zone-token').style.display = 'none'; }
+      await rafraichirEtat();
+    })();
+  </script>
+
+</body>
+</html>

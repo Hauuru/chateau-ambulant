@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" role="img" aria-label="Totoro, grande silhouette ronde coiffee d'une feuille">
+<!-- sol -->
+<rect x="6" y="60" width="36" height="2" fill="#3a3129"/>
+<!-- feuille au-dessus de la tete : contour net -->
+<rect x="18" y="2" width="12" height="2" fill="#12100e"/>
+<rect x="14" y="4" width="20" height="4" fill="#12100e"/>
+<rect x="16" y="8" width="16" height="4" fill="#12100e"/>
+<rect x="20" y="12" width="8" height="2" fill="#12100e"/>
+<!-- oreilles -->
+<rect x="10" y="12" width="6" height="10" fill="#12100e"/>
+<rect x="32" y="12" width="6" height="10" fill="#12100e"/>
+<!-- silhouette ronde -->
+<rect x="18" y="14" width="12" height="2" fill="#12100e"/>
+<rect x="14" y="16" width="20" height="2" fill="#12100e"/>
+<rect x="12" y="18" width="24" height="2" fill="#12100e"/>
+<rect x="10" y="20" width="28" height="2" fill="#12100e"/>
+<rect x="8" y="22" width="32" height="2" fill="#12100e"/>
+<rect x="6" y="24" width="36" height="26" fill="#12100e"/>
+<rect x="8" y="50" width="32" height="4" fill="#12100e"/>
+<rect x="10" y="54" width="28" height="4" fill="#12100e"/>
+<rect x="12" y="58" width="24" height="2" fill="#12100e"/>
+<!-- feuille : ombre, membrane, eclat -->
+<rect x="19" y="3" width="10" height="1" fill="#26372f"/>
+<rect x="15" y="5" width="18" height="2" fill="#26372f"/>
+<rect x="17" y="9" width="14" height="2" fill="#26372f"/>
+<rect x="20" y="3" width="8" height="1" fill="#3d5a42"/>
+<rect x="16" y="5" width="16" height="1" fill="#3d5a42"/>
+<rect x="18" y="9" width="12" height="1" fill="#3d5a42"/>
+<rect x="20" y="5" width="8" height="1" fill="#8ba06d"/>
+<rect x="19" y="9" width="6" height="1" fill="#8ba06d"/>
+<rect x="23" y="4" width="2" height="8" fill="#9ab27d"/>
+<rect x="23" y="13" width="2" height="3" fill="#6e5e4d"/>
+<!-- oreilles : trois valeurs -->
+<rect x="11" y="13" width="4" height="8" fill="#52463a"/>
+<rect x="11" y="13" width="2" height="6" fill="#8b8172"/>
+<rect x="12" y="15" width="2" height="4" fill="#3a3129"/>
+<rect x="33" y="13" width="4" height="8" fill="#52463a"/>
+<rect x="35" y="13" width="2" height="6" fill="#24201c"/>
+<rect x="34" y="15" width="2" height="4" fill="#3a3129"/>
+<!-- fourrure : ombre, membrane, eclat -->
+<rect x="39" y="24" width="3" height="26" fill="#3a3129"/>
+<rect x="37" y="50" width="3" height="4" fill="#3a3129"/>
+<rect x="8" y="24" width="31" height="26" fill="#6e5e4d"/>
+<rect x="10" y="50" width="28" height="4" fill="#6e5e4d"/>
+<rect x="12" y="54" width="24" height="4" fill="#6e5e4d"/>
+<rect x="9" y="24" width="6" height="26" fill="#8b8172"/>
+<rect x="11" y="50" width="6" height="4" fill="#8b8172"/>
+<rect x="13" y="54" width="6" height="4" fill="#8b8172"/>
+<rect x="16" y="18" width="16" height="2" fill="#b39c80"/>
+<rect x="14" y="20" width="20" height="1" fill="#b39c80"/>
+<!-- ventre clair -->
+<rect x="16" y="32" width="16" height="2" fill="#12100e"/>
+<rect x="14" y="34" width="20" height="16" fill="#12100e"/>
+<rect x="16" y="50" width="16" height="4" fill="#12100e"/>
+<rect x="15" y="35" width="18" height="14" fill="#b39c80"/>
+<rect x="16" y="35" width="16" height="14" fill="#d9c7a8"/>
+<rect x="17" y="36" width="6" height="12" fill="#d6e2dc"/>
+<!-- yeux -->
+<rect x="14" y="24" width="6" height="8" fill="#12100e"/>
+<rect x="28" y="24" width="6" height="8" fill="#12100e"/>
+<rect x="15" y="25" width="4" height="6" fill="#d6e2dc"/>
+<rect x="29" y="25" width="4" height="6" fill="#d6e2dc"/>
+<rect x="17" y="27" width="2" height="3" fill="#12100e"/>
+<rect x="31" y="27" width="2" height="3" fill="#12100e"/>
+<rect x="17" y="27" width="1" height="1" fill="#d6e2dc"/>
+<rect x="31" y="27" width="1" height="1" fill="#d6e2dc"/>
+<!-- nez et moustaches -->
+<rect x="22" y="30" width="4" height="3" fill="#12100e"/>
+<rect x="22" y="30" width="2" height="1" fill="#3a3129"/>
+<rect x="8" y="32" width="8" height="1" fill="#24201c"/>
+<rect x="8" y="36" width="8" height="1" fill="#24201c"/>
+<rect x="32" y="32" width="8" height="1" fill="#24201c"/>
+<rect x="32" y="36" width="8" height="1" fill="#24201c"/>
+<!-- large sourire -->
+<rect x="16" y="38" width="16" height="2" fill="#12100e"/>
+<rect x="14" y="40" width="20" height="6" fill="#12100e"/>
+<rect x="16" y="46" width="16" height="2" fill="#12100e"/>
+<rect x="15" y="41" width="18" height="4" fill="#7a4830"/>
+<rect x="16" y="41" width="16" height="2" fill="#d6e2dc"/>
+<rect x="19" y="41" width="1" height="2" fill="#8b8172"/>
+<rect x="23" y="41" width="1" height="2" fill="#8b8172"/>
+<rect x="27" y="41" width="1" height="2" fill="#8b8172"/>
+<rect x="31" y="41" width="1" height="2" fill="#8b8172"/>
+<!-- marques de fourrure et pattes -->
+<rect x="20" y="50" width="2" height="2" fill="#6e5e4d"/>
+<rect x="26" y="50" width="2" height="2" fill="#6e5e4d"/>
+<rect x="22" y="53" width="2" height="2" fill="#6e5e4d"/>
+<rect x="24" y="53" width="2" height="2" fill="#6e5e4d"/>
+<rect x="10" y="56" width="12" height="4" fill="#12100e"/>
+<rect x="26" y="56" width="12" height="4" fill="#12100e"/>
+<rect x="11" y="57" width="10" height="2" fill="#3a3129"/>
+<rect x="27" y="57" width="10" height="2" fill="#3a3129"/>
+<rect x="12" y="57" width="2" height="1" fill="#b39c80"/>
+<rect x="18" y="57" width="2" height="1" fill="#b39c80"/>
+<rect x="28" y="57" width="2" height="1" fill="#b39c80"/>
+<rect x="34" y="57" width="2" height="1" fill="#b39c80"/>
+</svg>

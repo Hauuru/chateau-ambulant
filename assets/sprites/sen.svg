@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" role="img" aria-label="Sen, garde avec masque rouge yeux marron cape blanche collier amulette bleue lance fine">
+  <!-- sol -->
+  <rect x="8" y="60" width="32" height="2" fill="#3a3129"/>
+  <!-- silhouette : contour net -->
+  <rect x="14" y="8" width="20" height="2" fill="#12100e"/>
+  <rect x="12" y="10" width="24" height="2" fill="#12100e"/>
+  <rect x="12" y="12" width="24" height="12" fill="#12100e"/>
+  <rect x="14" y="24" width="20" height="4" fill="#12100e"/>
+  <rect x="14" y="28" width="20" height="2" fill="#12100e"/>
+  <rect x="12" y="30" width="24" height="14" fill="#12100e"/>
+  <rect x="14" y="44" width="20" height="4" fill="#12100e"/>
+  <rect x="10" y="30" width="4" height="14" fill="#12100e"/>
+  <rect x="34" y="30" width="4" height="14" fill="#12100e"/>
+  <rect x="14" y="46" width="8" height="14" fill="#12100e"/>
+  <rect x="26" y="46" width="8" height="14" fill="#12100e"/>
+  <rect x="12" y="56" width="12" height="4" fill="#12100e"/>
+  <rect x="24" y="56" width="12" height="4" fill="#12100e"/>
+  <rect x="40" y="12" width="4" height="48" fill="#12100e"/>
+  <rect x="40" y="4" width="4" height="2" fill="#12100e"/>
+  <rect x="38" y="6" width="8" height="6" fill="#12100e"/>
+  <rect x="4" y="28" width="8" height="2" fill="#12100e"/>
+  <rect x="2" y="30" width="12" height="14" fill="#12100e"/>
+  <rect x="4" y="44" width="8" height="4" fill="#12100e"/>
+  <rect x="6" y="48" width="4" height="2" fill="#12100e"/>
+  <!-- masque rouge avec yeux marrons -->
+  <rect x="16" y="14" width="16" height="10" fill="#d9c7a8"/>
+  <rect x="18" y="14" width="12" height="8" fill="#d6e2dc"/>
+  <rect x="16" y="14" width="2" height="10" fill="#7a4830"/>
+  <rect x="30" y="14" width="2" height="10" fill="#b07948"/>
+  <rect x="18" y="16" width="5" height="2" fill="#c25a2c"/>
+  <rect x="25" y="16" width="5" height="2" fill="#c25a2c"/>
+  <rect x="19" y="16" width="3" height="1" fill="#e07b3e"/>
+  <rect x="26" y="16" width="3" height="1" fill="#e07b3e"/>
+  <rect x="19" y="18" width="3" height="2" fill="#12100e"/>
+  <rect x="26" y="18" width="3" height="2" fill="#12100e"/>
+  <rect x="20" y="18" width="1" height="1" fill="#d6e2dc"/>
+  <rect x="27" y="18" width="1" height="1" fill="#d6e2dc"/>
+  <rect x="23" y="19" width="2" height="3" fill="#a94e2b"/>
+  <rect x="23" y="19" width="1" height="2" fill="#c25a2c"/>
+  <rect x="17" y="21" width="3" height="2" fill="#a94e2b"/>
+  <rect x="28" y="21" width="3" height="2" fill="#a94e2b"/>
+  <rect x="22" y="22" width="4" height="1" fill="#12100e"/>
+  <!-- t-shirt blanc -->
+  <rect x="14" y="30" width="20" height="14" fill="#d6e2dc"/>
+  <!-- cape blanche -->
+  <rect x="10" y="8" width="12" height="8" fill="#d6e2dc"/>
+  <rect x="2" y="16" width="10" height="8" fill="#d6e2dc"/>
+  <rect x="38" y="8" width="10" height="8" fill="#d6e2dc"/>
+  <!-- collier avec amulette bleue -->
+  <rect x="21" y="38" width="6" height="2" fill="#2c5066"/>
+  <rect x="20" y="38" width="8" height="2" fill="#4a7896"/>
+  <rect x="19" y="39" width="10" height="1" fill="#86b3c4"/>
+  <!-- lance fine -->
+  <rect x="41" y="12" width="2" height="48" fill="#7a4830"/>
+  <rect x="41" y="12" width="1" height="48" fill="#b07948"/>
+  <rect x="41" y="12" width="2" height="2" fill="#d6e2dc"/>
+  <rect x="39" y="7" width="6" height="3" fill="#d6e2dc"/>
+  <rect x="39" y="7" width="1" height="3" fill="#8b8172"/>
+  <rect x="43" y="7" width="2" height="3" fill="#d6e2dc"/>
+  <rect x="39" y="12" width="6" height="2" fill="#a94e2b"/>
+  <rect x="40" y="14" width="2" height="2" fill="#c25a2c"/>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" role="img" aria-label="Hinn, mecanicien seul avec casquette lunettes bleu de travail clé a molette">
+  <!-- sol -->
+  <rect x="2" y="60" width="44" height="2" fill="#3a3129"/>
+  <!-- silhouette du mecanicien : contour net -->
+  <rect x="24" y="10" width="12" height="4" fill="#12100e"/>
+  <rect x="22" y="14" width="16" height="2" fill="#12100e"/>
+  <rect x="24" y="14" width="12" height="12" fill="#12100e"/>
+  <rect x="22" y="26" width="16" height="2" fill="#12100e"/>
+  <rect x="20" y="28" width="20" height="22" fill="#12100e"/>
+  <rect x="16" y="30" width="5" height="18" fill="#12100e"/>
+  <rect x="40" y="30" width="5" height="18" fill="#12100e"/>
+  <rect x="22" y="48" width="7" height="12" fill="#12100e"/>
+  <rect x="32" y="48" width="7" height="12" fill="#12100e"/>
+  <rect x="20" y="58" width="10" height="2" fill="#12100e"/>
+  <rect x="31" y="58" width="10" height="2" fill="#12100e"/>
+  <!-- casquette et visage -->
+  <rect x="25" y="11" width="10" height="2" fill="#7a4830"/>
+  <rect x="25" y="11" width="6" height="2" fill="#b07948"/>
+  <rect x="25" y="13" width="10" height="1" fill="#4a2b1f"/>
+  <rect x="23" y="14" width="14" height="1" fill="#b07948"/>
+  <rect x="25" y="15" width="10" height="10" fill="#b39c80"/>
+  <rect x="26" y="15" width="8" height="8" fill="#d9c7a8"/>
+  <rect x="25" y="15" width="1" height="10" fill="#8f7b64"/>
+  <!-- lunettes -->
+  <rect x="25" y="18" width="10" height="4" fill="#12100e"/>
+  <rect x="26" y="19" width="3" height="2" fill="#86b3c4"/>
+  <rect x="30" y="19" width="3" height="2" fill="#86b3c4"/>
+  <rect x="26" y="19" width="1" height="1" fill="#d6e2dc"/>
+  <rect x="30" y="19" width="1" height="1" fill="#d6e2dc"/>
+  <rect x="24" y="19" width="1" height="2" fill="#7a4830"/>
+  <rect x="35" y="19" width="1" height="2" fill="#7a4830"/>
+  <rect x="29" y="22" width="2" height="1" fill="#8f7b64"/>
+  <rect x="28" y="24" width="4" height="1" fill="#4a2b1f"/>
+  <!-- bleu de travail -->
+  <rect x="21" y="29" width="18" height="19" fill="#2c5066"/>
+  <rect x="23" y="29" width="14" height="17" fill="#4a7896"/>
+  <rect x="24" y="29" width="4" height="15" fill="#86b3c4"/>
+  <rect x="37" y="29" width="2" height="17" fill="#1b2b28"/>
+  <rect x="24" y="28" width="2" height="6" fill="#7a4830"/>
+  <rect x="24" y="28" width="1" height="6" fill="#b07948"/>
+  <rect x="34" y="28" width="2" height="6" fill="#7a4830"/>
+  <rect x="34" y="28" width="1" height="6" fill="#b07948"/>
+  <rect x="29" y="38" width="6" height="5" fill="#2c5066"/>
+  <rect x="30" y="38" width="4" height="1" fill="#86b3c4"/>
+  <rect x="21" y="46" width="18" height="2" fill="#7a4830"/>
+  <rect x="28" y="46" width="4" height="2" fill="#d4af37"/>
+  <rect x="29" y="46" width="2" height="1" fill="#e8c85a"/>
+  <rect x="17" y="31" width="3" height="15" fill="#4a7896"/>
+  <rect x="17" y="31" width="1" height="15" fill="#86b3c4"/>
+  <rect x="41" y="31" width="3" height="15" fill="#4a7896"/>
+  <rect x="43" y="31" width="1" height="15" fill="#2c5066"/>
+  <rect x="16" y="45" width="4" height="3" fill="#b39c80"/>
+  <rect x="41" y="45" width="4" height="3" fill="#b39c80"/>
+  <rect x="23" y="49" width="5" height="9" fill="#2c5066"/>
+  <rect x="24" y="49" width="2" height="9" fill="#4a7896"/>
+  <rect x="33" y="49" width="5" height="9" fill="#2c5066"/>
+  <rect x="34" y="49" width="2" height="9" fill="#4a7896"/>
+  <rect x="21" y="58" width="8" height="2" fill="#24201c"/>
+  <rect x="32" y="58" width="8" height="2" fill="#24201c"/>
+  <rect x="22" y="58" width="5" height="1" fill="#52463a"/>
+  <rect x="33" y="58" width="5" height="1" fill="#52463a"/>
+  <!-- cle a molette -->
+  <rect x="44" y="34" width="2" height="14" fill="#8b8172"/>
+  <rect x="42" y="30" width="6" height="4" fill="#8b8172"/>
+  <rect x="44" y="31" width="2" height="2" fill="#d6e2dc"/>
+  <rect x="46" y="31" width="2" height="1" fill="#12100e"/>
+</svg>
