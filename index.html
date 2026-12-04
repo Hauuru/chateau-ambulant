@@ -435,7 +435,7 @@
       'section-surveillance': document.getElementById('section-surveillance'),
       'section-chateau': document.getElementById('section-chateau'),
     };
-    const liens = document.querySelectorAll('header.onglets a');
+    const liens = document.querySelectorAll('.onglets a');
     liens.forEach(a => {
       a.addEventListener('click', e => {
         e.preventDefault();
@@ -443,7 +443,7 @@
         const cible = cle.substring(1);
         Object.values(sections).forEach(s => s.style.display = 'none');
         sections[cible].style.display = 'block';
-        document.querySelectorAll('header.onglets a').forEach(x => x.setAttribute('aria-current', ''));
+        document.querySelectorAll('.onglets a').forEach(x => x.setAttribute('aria-current', ''));
         a.setAttribute('aria-current', 'page');
       });
     });
