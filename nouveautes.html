@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nouveautés — Château Ambulant</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pilotage.css">
+  <link rel="stylesheet" href="chateau.css">
+</head>
+<body>
+  <header class="bandeau parchemin">
+    <div>
+      <h1>Nouveautés du Château</h1>
+      <p class="sous-titre">Ce qui a changé et ce qui tourne — lecture seule</p>
+    </div>
+    <nav class="onglets">
+      <a href="#section-nouveautes" aria-current="page">Nouveautés</a>
+      <a href="#section-etat">État</a>
+      <a href="#section-missions">Missions</a>
+    </nav>
+    <button id="bouton-mode" class="bouton-mode" type="button">Mode nuit</button>
+  </header>
+
+  <main>
+    <section id="section-nouveautes" class="section" style="display:block;">
+      <section class="panneau parchemin">
+        <h2>Poste de pilotage unique</h2>
+        <p>
+          L'interface a été unifiée en un seul poste : <strong>une page, trois couches</strong>.
+          Pilotage (5 niveaux d'arrêt), Surveillance (état, graphiques, événements) et
+          Vue du Château (scène canvas) cohabitent désormais derrière l'URL
+          <code>http://127.0.0.1:8790/chateau.html</code>.
+        </p>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Phase 0 — audits</h2>
+        <p>
+          La boucle Métronome a démarré et les missions d'audit sont en cours de
+          validation humaine avant toute production. Trois audits ont déjà abouti :
+          infrastructure (Hinn), limites LiteLLM (Calcifère), mémoire (Sophie).
+        </p>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Rythme et quotas</h2>
+        <p>
+          Métronome supervisé, intervalle minimum entre missions, quotas
+          (4 missions / heure, 20 / jour) et priorisation utilisateur sont centralisés.
+        </p>
+      </section>
+    </section>
+
+    <section id="section-etat" class="section" style="display:none;">
+      <section class="panneau parchemin" id="resume">
+        <h2>État général</h2>
+        <div class="grille-resume">
+          <div class="indicateur"><span class="valeur" id="n-services">-</span><span class="libelle">services</span></div>
+          <div class="indicateur"><span class="valeur" id="n-quota">-</span><span class="libelle">quota</span></div>
+          <div class="indicateur"><span class="valeur" id="n-mission">-</span><span class="libelle">mission</span></div>
+          <div class="indicateur"><span class="valeur" id="n-mode">-</span><span class="libelle">mode</span></div>
+        </div>
+      </section>
+
+      <section class="panneau parchemin">
+        <h2>Services</h2>
+        <div class="grille-services" id="grille-services"></div>
+      </section>
+    </section>
+
+    <section id="section-missions" class="section" style="display:none;">
+      <section class="panneau parchemin">
+        <h2>Missions Phase 0</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Statut</th><th>Mission</th><th>Agent</th><th>Priorité</th><th>Fin / début</th></tr>
+            </thead>
+            <tbody id="corps-missions"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <span>Serveur local 127.0.0.1:8790</span>
+    <span>Lecture seule — aucune action depuis cette page</span>
+    <span id="etat-connexion">connexion en cours</span>
+  </footer>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script>
+    /* ===== Château Ambulant — Nouveautés (lecture seule, sans token) ===== */
+    const SERVEUR = (window.CHATEAU_API_BASE || 'https://proud-lies-knock.loca.lt');
+
+    function notif(msg, type) {
+      type = type || 'info';
+      const D = { info: '#cfe2f3', erreur: '#f2dede', ok: '#dff0d8', attention: '#fff3cd' }[type] || '#fff';
+      const div = document.createElement('div');
+      div.style.cssText = 'position:fixed;top:20px;right:20px;padding:8px 12px;background:' + D + ';color:#000;border:1px solid #aaa;border-radius:4px;z-index:9999;font-size:13px;';
+      div.textContent = msg;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 5000);
+    }
+    async function api(path, opts) {
+      opts = opts || {};
+      const r = await fetch(SERVEUR + path, { cache: 'no-store', ...opts, headers: { 'Content-Type': 'application/json', 'bypass-tunnel-reminder': 'true', ...(opts.headers || {}) } });
+      let d = null;
+      try { d = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error((d && (d.detail || d.erreur)) || ('HTTP ' + r.status));
+      return d;
+    }
+    async function rafraichirEtat() {
+      try {
+        const d = await api('/api/etat');
+        if (!d || !d.services) return;
+        const services = d.services.services || [];
+        const up = services.filter(s => s.etat === 'UP').length;
+        const el = (id) => document.getElementById(id);
+        if (el('n-services')) el('n-services').textContent = (up + '/' + services.length);
+        const atelier = d.atelier || {};
+        const quota = atelier.quota || {};
+        if (el('n-quota')) el('n-quota').textContent = (quota.heure ?? 0) + '/' + (quota.max_heure ?? 0) + ' h · ' + (quota.jour ?? 0) + '/' + (quota.max_jour ?? 0) + ' j';
+        const courante = atelier.mission_courante;
+        const prochaine = atelier.prochaine;
+        if (el('n-mission')) el('n-mission').textContent = courante ? courante.id : (prochaine ? prochaine.id : 'aucune');
+        if (el('n-mode')) el('n-mode').textContent = atelier.mode || '—';
+        const tbody = document.getElementById('corps-missions');
+        if (tbody) {
+          tbody.innerHTML = '';
+          (atelier.missions || []).forEach(m => {
+            const tr = document.createElement('tr');
+            const statutColor = m.statut === 'a_valider' ? 'green' : (m.statut === 'erreur' ? 'red' : 'orange');
+            tr.innerHTML = '<td><span style="color:' + statutColor + '">' + (m.statut || '') + '</span></td>'
+              + '<td>' + (m.id || '') + '</td><td>' + (m.agent || '') + '</td><td>' + (m.priorite ?? '-') + '</td>'
+              + '<td>' + (m.debut ? String(m.debut).substring(0, 10) : '-') + '</td><td>' + (m.fin ? String(m.fin).substring(0, 10) : '-') + '</td>';
+            tbody.appendChild(tr);
+          });
+        }
+        if (el('grille-services')) {
+          el('grille-services').innerHTML = '';
+          const groupes = (d.services.groupes) || {};
+          for (const nom of Object.keys(groupes)) {
+            const info = groupes[nom] || {};
+            const bloc = document.createElement('div');
+            bloc.className = 'barre-actions';
+            bloc.innerHTML = '<span class="mono">' + nom + ' ' + (info.up ?? 0) + '/' + (info.total ?? 0) + '</span>';
+            const zone = document.createElement('div');
+            zone.className = 'groupe-actions';
+            zone.innerHTML = bloc.innerHTML;
+            el('grille-services').appendChild(zone);
+          }
+        }
+      } catch (e) { }
+    }
+
+    const sections = {
+      'section-nouveautes': document.getElementById('section-nouveautes'),
+      'section-etat': document.getElementById('section-etat'),
+      'section-missions': document.getElementById('section-missions'),
+    };
+    const liens = document.querySelectorAll('.onglets a');
+    liens.forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const cle = a.getAttribute('href') || '#section-nouveautes';
+        const cible = cle.substring(1);
+        Object.values(sections).forEach(s => s.style.display = 'none');
+        sections[cible].style.display = 'block';
+        document.querySelectorAll('.onglets a').forEach(x => x.setAttribute('aria-current', ''));
+        a.setAttribute('aria-current', 'page');
+      });
+    });
+    sections['section-nouveautes'].style.display = 'block';
+
+    (async () => {
+      await rafraichirEtat();
+    })();
+  </script>
+</body>
+</html>
