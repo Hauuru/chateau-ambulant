@@ -4,6 +4,8 @@
 
 // Base API (tunnel public ou vide=même origine). Relie Vue du Château à la même source que Surveillance.
 const API_BASE = (typeof window !== "undefined" && window.CHATEAU_API_BASE) ? String(window.CHATEAU_API_BASE).replace(/\/+$/, "") : "";
+// Header exige par localtunnel pour eviter la page anti-abus 511 (cross-origin).
+const ENTETES_API = { "bypass-tunnel-reminder": "true" };
 
 const element = (id) => document.getElementById(id);
 const LARGEUR_SCENE = 800;
@@ -434,7 +436,7 @@ function demarrerRepli() {
   if (etat.repli) return;
   const lire = async () => {
     try {
-      const reponse = await fetch(API_BASE + "/api/snapshot", { cache: "no-store" });
+      const reponse = await fetch(API_BASE + "/api/snapshot", { cache: "no-store", headers: ENTETES_API });
       if (reponse.ok) rendu(await reponse.json());
     } catch (_) {
       connexion(false, "repli indisponible");
@@ -452,17 +454,60 @@ function arreterRepli() {
 
 renduZones();
 
-const flux = new EventSource(API_BASE + "/events");
-flux.addEventListener("message", (evenement) => {
+// SSE via fetch (et non EventSource) pour pouvoir envoyer bypass-tunnel-reminder.
+let fluxArrete = false;
+let fluxControleur = null;
+let dernierMessage = Date.now();
+
+// Si aucun message SSE n'arrive (relais qui bufferise), basculer en repli polling.
+setInterval(() => {
+  if (!fluxArrete && Date.now() - dernierMessage > 8000) demarrerRepli();
+}, 4000);
+
+async function demarrerFlux() {
+  if (fluxArrete) return;
+  fluxControleur = new AbortController();
   try {
-    rendu(JSON.parse(evenement.data));
-    arreterRepli();
+    const reponse = await fetch(API_BASE + "/events", {
+      cache: "no-store",
+      headers: ENTETES_API,
+      signal: fluxControleur.signal,
+    });
+    if (!reponse.ok || !reponse.body) throw new Error("flux " + reponse.status);
     connexion(true, "flux actif");
+    const lecteur = reponse.body.getReader();
+    const decodeur = new TextDecoder();
+    let tampon = "";
+    for (;;) {
+      const { value, done } = await lecteur.read();
+      if (done) break;
+      tampon += decodeur.decode(value, { stream: true });
+      let index;
+      while ((index = tampon.indexOf("\n\n")) !== -1) {
+        const bloc = tampon.slice(0, index);
+        tampon = tampon.slice(index + 2);
+        const donnees = bloc
+          .split("\n")
+          .filter((ligne) => ligne.startsWith("data:"))
+          .map((ligne) => ligne.slice(5).trim())
+          .join("\n");
+        if (!donnees) continue;
+        try {
+          rendu(JSON.parse(donnees));
+          dernierMessage = Date.now();
+          arreterRepli();
+          connexion(true, "flux actif");
+        } catch (erreur) {
+          connexion(false, "données invalides");
+        }
+      }
+    }
   } catch (erreur) {
-    connexion(false, "données invalides");
+    if (erreur && erreur.name === "AbortError") return;
   }
-});
-flux.addEventListener("error", () => {
   connexion(false, "flux interrompu — repli");
   demarrerRepli();
-});
+  if (!fluxArrete) setTimeout(demarrerFlux, 5000);
+}
+
+demarrerFlux();
